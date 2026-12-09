@@ -75,4 +75,10 @@ public class Poza {
     public void setImagine(Bitmap imagine) {
         this.imagine = imagine;
     }
+
+    //transforma datele despre poza in text
+    @Override
+    public String toString() {
+        return descriere + ";" + linkImagine + ";" + linkPagina;
+    }
 }

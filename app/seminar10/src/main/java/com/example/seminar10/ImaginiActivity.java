@@ -1,6 +1,7 @@
 package com.example.seminar10;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.os.Bundle;
@@ -10,6 +11,7 @@ import android.util.Log;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ListView;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -82,6 +84,11 @@ public class ImaginiActivity extends AppCompatActivity {
                         lista.add(new Poza("Pește", imagini.get(3), "https://en.wikipedia.org/wiki/Fish_as_food"));
                         lista.add(new Poza("Burger", imagini.get(4), "https://en.wikipedia.org/wiki/Hamburger"));
 
+                        // le dam si linkul imaginii celor 5 preparate din cod
+                        for (int k = 0; k < 5; k++) {
+                            lista.get(k).setLinkImagine(linkuriImagini.get(k));
+                        }
+
                         // 3. Adaugam obiectele din baza de date in lista afisata in ListView
                         lista.addAll(pozeDinDb);
 
@@ -95,6 +102,25 @@ public class ImaginiActivity extends AppCompatActivity {
                                 Intent it = new Intent(ImaginiActivity.this, WebViewActivity.class);
                                 it.putExtra("link", lista.get(i).getLinkPagina());
                                 startActivity(it);
+                            }
+                        });
+
+                        lv.setOnItemLongClickListener(new AdapterView.OnItemLongClickListener() {
+                            @Override
+                            public boolean onItemLongClick(AdapterView<?> adapterView, View view, int i, long l) {
+                                Poza pozaSelectata = lista.get(i); //ia din lista elementul de pe pozitia apasata i
+
+                                // salvam preparatul in fisierul SharedPreferences "favorite"
+                                //sp doar citeste, ne tb si un editor ca sa scrie in fis
+                                SharedPreferences sp = getSharedPreferences("favorite", MODE_PRIVATE); //doar aplicatia are acces la el
+                                SharedPreferences.Editor editor = sp.edit();
+                                //cheia e favorit si valoarea e textul preparatului
+
+                                editor.putString(pozaSelectata.getDescriere(), pozaSelectata.toString());
+                                editor.apply();
+                                //arata ca e ok
+                                Toast.makeText(ImaginiActivity.this, "Adăugat la favorite: " + pozaSelectata.getDescriere(), Toast.LENGTH_SHORT).show();
+                                return true;
                             }
                         });
                     }
